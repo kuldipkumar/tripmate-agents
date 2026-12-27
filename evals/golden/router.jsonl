@@ -1,0 +1,9 @@
+{"id": "RT-01", "env": ["GROQ_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY"], "profile": "classify", "expect": "fast-small"}
+{"id": "RT-02", "env": ["GROQ_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY"], "profile": "tool_use", "tools": true, "expect": "tool-capable"}
+{"id": "RT-03", "env": ["GROQ_API_KEY", "OPENROUTER_API_KEY", "GEMINI_API_KEY"], "profile": "judge", "expect": "long-context"}
+{"id": "RT-04", "env": ["OPENROUTER_API_KEY"], "profile": "tool_use", "tools": true, "expect": "free-router"}
+{"id": "RT-05", "env": [], "profile": "plan", "expect": "fake"}
+{"id": "RT-06", "env": ["GROQ_API_KEY", "OPENROUTER_API_KEY"], "profile": "tool_use", "tools": true, "open_circuit": "groq", "expect": "free-router"}
+{"id": "RT-07", "env": ["GEMINI_API_KEY", "ANTHROPIC_API_KEY"], "profile": "plan", "adaptive": true, "difficulty": "hard", "expect": "claude"}
+{"id": "RT-07b", "env": ["GEMINI_API_KEY", "ANTHROPIC_API_KEY"], "profile": "plan", "adaptive": true, "difficulty": "easy", "expect": "long-context"}
+{"id": "RT-08", "env": ["GEMINI_API_KEY"], "profile": "summarise", "expect": "long-context"}

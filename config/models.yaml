@@ -1,0 +1,48 @@
+# ---------------------------------------------------------------------------------------
+# Model routing table (FR-010..014). This is the ONLY place model names appear.
+# No secrets here: each provider names the ENV VAR that holds its key.
+#
+# How routing works (see src/tripmate/harness/router.py):
+#   1. Every LLM call declares a task profile (classify, extract, plan, tool_use, ...).
+#   2. The route for that profile is an ordered fallback chain of model aliases.
+#   3. Aliases whose provider key is missing, or that lack a required capability,
+#      or whose provider is temporarily unhealthy, are skipped.
+#   4. `fake` (the scripted offline model) is last in every chain, so the app ALWAYS runs.
+#
+# Free model IDs rotate often. Run `make models-check` and edit `id:` values as needed.
+# ---------------------------------------------------------------------------------------
+providers:
+  groq:       { kind: openai_compat, base_url: "https://api.groq.com/openai/v1", api_key_env: GROQ_API_KEY }
+  openrouter: { kind: openai_compat, base_url: "https://openrouter.ai/api/v1", api_key_env: OPENROUTER_API_KEY }
+  gemini:     { kind: openai_compat, base_url: "https://generativelanguage.googleapis.com/v1beta/openai/", api_key_env: GEMINI_API_KEY }
+  ollama:     { kind: openai_compat, base_url: "http://localhost:11434/v1", api_key_env: null, opt_in_env: TRIPMATE_USE_OLLAMA }
+  anthropic:  { kind: anthropic, api_key_env: ANTHROPIC_API_KEY }
+  scripted:   { kind: scripted }
+
+models:
+  # alias:      provider, model id, capabilities, price per 1M tokens (input/output, USD)
+  fast-small:   { provider: groq,       id: "llama-3.1-8b-instant", tools: true,  json: true, context: 131072, price_in: 0, price_out: 0, tier: cheap }
+  tool-capable: { provider: groq,       id: "openai/gpt-oss-120b",  tools: true,  json: true, context: 131072, price_in: 0, price_out: 0, tier: strong }
+  free-router:  { provider: openrouter, id: "openrouter/free",      tools: true,  json: true, context: 200000, price_in: 0, price_out: 0, tier: cheap }
+  long-context: { provider: gemini,     id: "gemini-flash-latest",  tools: true,  json: true, context: 1000000, price_in: 0, price_out: 0, tier: strong }
+  claude:       { provider: anthropic,  id: "claude-haiku-5-5",     tools: true,  json: true, context: 200000, price_in: 1, price_out: 5, tier: strong }
+  local:        { provider: ollama,     id: "qwen3:8b",             tools: true,  json: true, context: 32768, price_in: 0, price_out: 0, tier: cheap }
+  fake:         { provider: scripted,   id: "scripted-brain-v1",    tools: true,  json: true, context: 1000000, price_in: 0, price_out: 0, tier: cheap }
+
+routes:
+  classify:  [fast-small, free-router, local, fake]
+  extract:   [fast-small, free-router, local, fake]
+  plan:      [tool-capable, long-context, free-router, local, fake]
+  tool_use:  [tool-capable, free-router, claude, local, fake]
+  summarise: [fast-small, long-context, free-router, local, fake]
+  reason:    [tool-capable, long-context, claude, local, fake]
+  judge:     [long-context, tool-capable, claude, fake]     # prefer a different model family than the agents
+
+adaptive:
+  enabled: false            # set true to let a cheap classifier upgrade hard requests (FR-013)
+  classifier_profile: classify
+  upgrade_to: { plan: [tool-capable, claude, long-context] }
+
+circuit_breaker:
+  failures_to_open: 3       # after 3 consecutive failures a provider is skipped...
+  cooldown_seconds: 60      # ...for 60 seconds

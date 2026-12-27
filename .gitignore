@@ -1,0 +1,25 @@
+# --- Secrets: NEVER commit these (constitution rule 10) ---
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Runtime artefacts ---
+runtime/
+*.sqlite
+*.sqlite-*
+traces/
+evals/report.json
+evals/fixtures/*.jsonl
+!evals/fixtures/.gitkeep

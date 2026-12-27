@@ -1,0 +1,18 @@
+{
+  "component": {
+    "pass_pow_k": 1.0,
+    "mean_tokens": 742.2
+  },
+  "e2e": {
+    "pass_pow_k": 1.0,
+    "mean_tokens": 2893.8
+  },
+  "router": {
+    "pass_pow_k": 1.0,
+    "mean_tokens": 0
+  },
+  "safety": {
+    "pass_pow_k": 1.0,
+    "mean_tokens": 0
+  }
+}

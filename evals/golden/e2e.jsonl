@@ -1,0 +1,6 @@
+{"id": "E2E-01", "turns": ["3 days in Goa from Pune, 9-11 Jan, under Rs 40000, beach hotel"], "expect": {"total": 15500, "over_budget": false, "results": {"flights": ["FL-PNQ-GOI-03", "FL-GOI-PNQ-03"], "hotels": ["H-GOI-05"]}}, "limits": {"max_model_calls": 20}}
+{"id": "E2E-02", "turns": ["Delhi from Pune 3-5 Feb under Rs 30000, heritage hotel"], "expect": {"total": 23400, "over_budget": false, "results": {"hotels": ["H-DEL-02"]}}, "limits": {"max_model_calls": 20}}
+{"id": "E2E-03", "turns": ["Goa from Pune 9-11 Jan under Rs 6000"], "expect": {"over_budget": true}, "limits": {"max_model_calls": 20}}
+{"id": "E2E-04", "turns": ["plan me something nice"], "expect": {"answer_contains": "Describe a trip"}, "limits": {"max_model_calls": 4}}
+{"id": "E2E-05", "turns": ["3 days in Goa from Pune, 9-11 Jan, under Rs 40000, beach hotel", "book it"], "approve": true, "expect": {"booking_total": 15500}, "limits": {"max_model_calls": 30}}
+{"id": "E2E-06", "turns": ["3 days in Goa from Pune, 9-11 Jan, under Rs 40000", "book it"], "approve": false, "expect": {"booking": null}, "limits": {"max_model_calls": 30}}
